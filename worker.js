@@ -60,7 +60,8 @@ back.onclick = () => {
   pw = t.value = document.getElementById("pw").value = msg.textContent = "";
   app.style.display = "none"; lock.style.display = "flex"; document.getElementById("pw").focus();
 };
-onkeydown = e => { if ((e.ctrlKey || e.metaKey) && e.key === "s") { e.preventDefault(); save.click(); } };
+// e.code: 한글 입력 상태(ㄴ)여도 S 키로 인식
+onkeydown = e => { if ((e.ctrlKey || e.metaKey) && e.code === "KeyS" && app.style.display === "flex") { e.preventDefault(); save.click(); } };
 </script>`;
 
 function ok(pw, secret) {
