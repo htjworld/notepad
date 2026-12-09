@@ -1,0 +1,7 @@
+name = "notepad"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[[kv_namespaces]]
+binding = "NOTES"
+id = "5556d5b2dd464c96a61f35784197028e"
