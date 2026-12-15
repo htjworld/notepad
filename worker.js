@@ -198,13 +198,15 @@ addEventListener("drop", e => e.dataTransfer.files.length && e.preventDefault())
 add.onclick = () => pick.click();
 pick.onchange = () => { upload([...pick.files]); pick.value = ""; };
 edit.onclick = () => { mode(true); say(""); };
-save.onclick = async () => {
+const persist = async () => {
   if (busy) return say("업로드가 끝나면 저장해 주세요", 1);
   const r = await api("/note", "PUT", ser());
   if (!r.ok) return say(await r.text(), 1);
-  dirty = false; mode(false);
+  dirty = false;
   say("저장됨 " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false }));
+  return true;
 };
+save.onclick = async () => { if (await persist()) mode(false); };
 back.onclick = async () => {
   if ((dirty || busy) && !confirm("저장 안 한 내용이 있어요. 나갈까요?")) return;
   pw = ""; render(""); document.getElementById("pw").value = ""; say(""); dirty = false;
@@ -212,8 +214,13 @@ back.onclick = async () => {
 };
 // 업로드·압축 중이거나 저장 안 했으면 탭 닫기 전에 확인창
 onbeforeunload = e => { if (dirty || busy) e.preventDefault(); };
+// Ctrl+S: 저장만 하고 계속 편집 / Esc: 바뀐 게 있으면 저장하고 보기 모드
 // e.code: 한글 입력 상태(ㄴ)여도 S 키로 인식
-onkeydown = e => { if ((e.ctrlKey || e.metaKey) && e.code === "KeyS" && app.style.display === "flex" && !app.classList.contains("view")) { e.preventDefault(); save.click(); } };
+onkeydown = e => {
+  if (app.style.display !== "flex" || app.classList.contains("view")) return;
+  if ((e.ctrlKey || e.metaKey) && e.code === "KeyS") { e.preventDefault(); persist(); }
+  else if (e.key === "Escape" && !e.isComposing) { e.preventDefault(); dirty ? save.click() : mode(false); }
+};
 </script>`;
 
 const txt = (status, s) => new Response(s, { status });
